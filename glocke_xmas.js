@@ -22,10 +22,16 @@ let ready = false;   // Box verbunden und Ton laeuft
 let ringing = false;
 let status = '';
 
+// jedes Ereignis mit Uhrzeit
+function event(text) {
+    console.log(new Date().toLocaleTimeString('de-DE') + '  ' + text);
+}
+
+// Status nur ausgeben, wenn er sich aendert
 function log(text) {
     if (text === status) return;
     status = text;
-    console.log(new Date().toLocaleTimeString('de-DE') + '  ' + text);
+    event(text);
 }
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -39,14 +45,17 @@ function bluetooth(...args) {
 const isConnected = async () => (await bluetooth('info', BOX)).includes('Connected: yes');
 
 function startTone() {
-    const player = spawn('aplay', ['-q', '-t', 'raw', '-f', 'S16_LE', '-r', String(RATE), '-c', '1'],
-        { stdio: ['pipe', 'ignore', 'ignore'] });
+    const player = spawn('aplay', ['-t', 'raw', '-f', 'S16_LE', '-r', String(RATE), '-c', '1', '--buffer-time=1000000'],
+        { stdio: ['pipe', 'ignore', 'pipe'] });
+    player.stderr.on('data', (data) => event('aplay: ' + String(data).trim()));
+    event('Wachhalte-Ton gestartet');
     const feed = () => {
         while (player.stdin.writable && player.stdin.write(second));
     };
     player.stdin.on('drain', feed);
     player.stdin.on('error', () => {});
-    player.on('close', () => {
+    player.on('close', (code, signal) => {
+        event('Wachhalte-Ton beendet (' + (signal || 'Code ' + code) + ')');
         if (tone === player) { tone = null; ready = false; }
     });
     tone = player;
@@ -115,6 +124,7 @@ function trigger() {
         return false;
     }
     ringing = true;
+    event('Glocke ausgeloest');
     stopTone(() => ring(1));
     return true;
 }
