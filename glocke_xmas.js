@@ -8,7 +8,7 @@ const SOUND_FILE = path.join(__dirname, 'glocke.wav');
 const PORT = 8080;
 const RATE = 44100;
 const FREQ = 20;      // Hz, sehr tief
-const VOLUME = 0.01;  // 1 %, bei Bedarf erhoehen
+const VOLUME = 0;  // 1 %, bei Bedarf erhoehen
 const CHECK_MS = 5000;
 
 // eine Sekunde leiser Sinuston, wird staendig wiederholt
