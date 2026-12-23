@@ -36,5 +36,5 @@ Handy ins Heim-WLAN (nicht Gast-WLAN), `http://glocke.fritz.box:8080` öffnen, *
 ## Neu starten
 ```bash
 pkill -f glocke_xmas.js
-screen -dmS glocke bash -c 'cd ~/xmas && node glocke_xmas.js'
+screen -dmS glocke bash -c 'cd ~/xmas && node glocke_xmas.js >> glocke.log 2>&1'
 ```
